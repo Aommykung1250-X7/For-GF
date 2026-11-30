@@ -1,8 +1,8 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import { ChevronDown, Heart, Sparkles } from "lucide-react";
-import React, { useRef } from "react";
+import React from "react";
 import { STORY_CONFIG } from "@/data/story";
 import { LaceDivider, SatinBow, SparkleIcon } from "./CoquetteDecorations";
 import { LightboxPhotoItem, PolaroidPhoto } from "./PolaroidPhoto";
@@ -14,17 +14,6 @@ export function HeroSection({
   onStartStory: () => void;
   onOpenPhoto?: (photo: LightboxPhotoItem) => void;
 }) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
-  });
-
-  const leftPhotoY = useTransform(scrollYProgress, [0, 1], [0, -70]);
-  const rightPhotoY = useTransform(scrollYProgress, [0, 1], [0, -100]);
-  const cardY = useTransform(scrollYProgress, [0, 1], [0, 50]);
-  const cardOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.2]);
-
   const coverPhotos: LightboxPhotoItem[] = STORY_CONFIG.hero.floatingPhotos.map(
     (p, idx) => ({
       id: `cover-${idx + 1}`,
@@ -39,18 +28,16 @@ export function HeroSection({
   return (
     <section
       id="hero"
-      ref={sectionRef}
       className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-16 sm:px-6 sm:py-20"
     >
-      {/* Dreamy Aura Glows */}
+      {/* Dreamy Aura Glow (pure radial gradient - zero mobile GPU blur lag) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/4 left-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-pink-200/45 blur-[100px]"
+        className="pointer-events-none absolute top-1/4 left-1/2 h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(251,207,232,0.55)_0%,rgba(255,228,238,0.22)_45%,transparent_72%)]"
       />
 
       {/* Floating Decorative Polaroid - Left (Desktop xl+) */}
       <motion.div
-        style={{ y: leftPhotoY }}
         initial={{ opacity: 0, x: -50, rotate: -10 }}
         animate={{ opacity: 1, x: 0, rotate: -8 }}
         transition={{ duration: 1, delay: 0.45, ease: "easeOut" }}
@@ -70,7 +57,6 @@ export function HeroSection({
 
       {/* Floating Decorative Polaroid - Right (Desktop xl+) */}
       <motion.div
-        style={{ y: rightPhotoY }}
         initial={{ opacity: 0, x: 50, rotate: 10 }}
         animate={{ opacity: 1, x: 0, rotate: 7 }}
         transition={{ duration: 1, delay: 0.6, ease: "easeOut" }}
@@ -90,10 +76,9 @@ export function HeroSection({
 
       {/* Center Coquette Scrapbook Cover Card */}
       <motion.div
-        style={{ y: cardY, opacity: cardOpacity }}
-        initial={{ opacity: 0, y: 28, scale: 0.96 }}
+        initial={{ opacity: 0, y: 24, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
         className="coquette-glass relative z-20 mx-auto w-full max-w-2xl rounded-[32px] px-6 py-12 text-center sm:px-12 sm:py-16"
       >
         {/* Delicate Inner Lace Border */}

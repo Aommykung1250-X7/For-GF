@@ -1,5 +1,6 @@
 /**
- * Silky-smooth eased scroll helper (cancels cleanly if user touches or wheels).
+ * Silky-smooth eased scroll helper optimized for iOS Safari & mobile browsers.
+ * Cancels cleanly if the user actively scrolls with finger/wheel after initiation.
  */
 export function smoothScrollToId(
   elementId: string,
@@ -8,22 +9,24 @@ export function smoothScrollToId(
   const target = document.getElementById(elementId);
   if (!target) return;
 
-  const duration = options?.duration ?? 1150;
+  const duration = options?.duration ?? 850;
   const offset = options?.offset ?? 18;
 
-  const startY = window.scrollY;
-  const targetRect = target.getBoundingClientRect();
-  // Aim for the first visual card inside the section if present, else section top
-  const firstChildCard = target.querySelector<HTMLElement>("[data-scroll-anchor]");
-  const anchorTop = firstChildCard
-    ? firstChildCard.getBoundingClientRect().top
-    : targetRect.top;
+  const startY = window.scrollY || window.pageYOffset;
+  const firstChildAnchor = target.querySelector<HTMLElement>(
+    "[data-scroll-anchor]"
+  );
+  const anchorTop = firstChildAnchor
+    ? firstChildAnchor.getBoundingClientRect().top
+    : target.getBoundingClientRect().top;
 
-  const maxScroll =
-    document.documentElement.scrollHeight - window.innerHeight;
+  const maxScroll = Math.max(
+    0,
+    document.documentElement.scrollHeight - window.innerHeight
+  );
   const destinationY = Math.min(
     Math.max(0, startY + anchorTop - offset),
-    Math.max(0, maxScroll)
+    maxScroll
   );
   const distance = destinationY - startY;
 
@@ -32,6 +35,15 @@ export function smoothScrollToId(
   let startTime: number | null = null;
   let cancelled = false;
   let rafId = 0;
+  let listenersAttached = false;
+
+  const cleanup = () => {
+    if (!listenersAttached) return;
+    listenersAttached = false;
+    window.removeEventListener("wheel", cancel);
+    window.removeEventListener("touchmove", cancel);
+    window.removeEventListener("keydown", cancel);
+  };
 
   const cancel = () => {
     cancelled = true;
@@ -39,17 +51,16 @@ export function smoothScrollToId(
     cleanup();
   };
 
-  const cleanup = () => {
-    window.removeEventListener("wheel", cancel);
-    window.removeEventListener("touchstart", cancel);
-    window.removeEventListener("keydown", cancel);
-  };
+  // Use touchmove (not touchstart) + slight delay so tapping the button never cancels its own scroll
+  const attachTimer = window.setTimeout(() => {
+    if (cancelled) return;
+    listenersAttached = true;
+    window.addEventListener("wheel", cancel, { passive: true });
+    window.addEventListener("touchmove", cancel, { passive: true });
+    window.addEventListener("keydown", cancel, { passive: true });
+  }, 80);
 
-  window.addEventListener("wheel", cancel, { passive: true });
-  window.addEventListener("touchstart", cancel, { passive: true });
-  window.addEventListener("keydown", cancel, { passive: true });
-
-  // Soft dreamy easeInOutCubic
+  // Smooth gentle easeInOutCubic
   const easeInOutCubic = (t: number) =>
     t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
@@ -61,14 +72,12 @@ export function smoothScrollToId(
     const progress = Math.min(elapsed / duration, 1);
     const eased = easeInOutCubic(progress);
 
-    window.scrollTo({
-      top: startY + distance * eased,
-      behavior: "instant" as ScrollBehavior,
-    });
+    window.scrollTo(0, Math.round(startY + distance * eased));
 
     if (progress < 1) {
       rafId = window.requestAnimationFrame(step);
     } else {
+      window.clearTimeout(attachTimer);
       cleanup();
     }
   };

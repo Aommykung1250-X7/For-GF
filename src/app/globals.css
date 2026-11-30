@@ -46,19 +46,29 @@ body {
   background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 24px 24px;
 }
 
-/* Frosted Coquette Glass Card */
+/* Frosted Coquette Glass Card (lightweight on mobile GPUs, rich blur on desktop) */
 .coquette-glass {
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.86) 0%,
-    rgba(255, 244, 249, 0.74) 100%
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 245, 250, 0.86) 100%
   );
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   border: 1.5px solid rgba(244, 155, 190, 0.38);
   box-shadow:
     0 18px 45px -18px rgba(219, 108, 151, 0.25),
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+@media (min-width: 768px) {
+  .coquette-glass {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.86) 0%,
+      rgba(255, 244, 249, 0.74) 100%
+    );
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
 }
 
 /* Polaroid Paper Frame */

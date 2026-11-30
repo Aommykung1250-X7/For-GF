@@ -1,112 +1,92 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Music2, Pause, Play, Volume2, VolumeX } from "lucide-react";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import {
+  ChevronDown,
+  ChevronUp,
+  Loader2,
+  Music2,
+  Pause,
+  Play,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { STORY_CONFIG } from "@/data/story";
 
-/**
- * Gentle dreamy Rhodes / music-box chord loop (Dmaj7 -> Am7 -> Gmaj7 -> Bbmaj7)
- * Plays automatically as a graceful fallback when `/music/best-part.mp3` hasn't been added yet.
- */
-class DreamyFallbackSynth {
-  private ctx: AudioContext | null = null;
-  private masterGain: GainNode | null = null;
-  private intervalId: number | null = null;
-  private step = 0;
-  private isPlaying = false;
-  private isMuted = false;
+interface YTPlayerInstance {
+  playVideo: () => void;
+  pauseVideo: () => void;
+  mute: () => void;
+  unMute: () => void;
+  setVolume: (vol: number) => void;
+  getPlayerState: () => number;
+  destroy: () => void;
+}
 
-  // Warm romantic chord progression inspired by mellow R&B / Best Part mood
-  private chords: number[][] = [
-    [293.66, 369.99, 440.0, 554.37], // Dmaj7
-    [220.0, 329.63, 392.0, 493.88], // Am9
-    [196.0, 293.66, 369.99, 493.88], // Gmaj7
-    [233.08, 349.23, 440.0, 523.25], // Bbmaj9
-  ];
-
-  private playChord(freqs: number[]) {
-    if (!this.ctx || !this.masterGain) return;
-    const now = this.ctx.currentTime;
-
-    freqs.forEach((freq, idx) => {
-      if (!this.ctx || !this.masterGain) return;
-      const osc = this.ctx.createOscillator();
-      const noteGain = this.ctx.createGain();
-      const filter = this.ctx.createBiquadFilter();
-
-      osc.type = idx === 0 ? "sine" : "triangle";
-      osc.frequency.setValueAtTime(freq, now + idx * 0.085);
-
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(1150, now);
-
-      const startTime = now + idx * 0.085;
-      noteGain.gain.setValueAtTime(0.0001, startTime);
-      noteGain.gain.exponentialRampToValueAtTime(0.065, startTime + 0.18);
-      noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 3.4);
-
-      osc.connect(filter);
-      filter.connect(noteGain);
-      noteGain.connect(this.masterGain);
-
-      osc.start(startTime);
-      osc.stop(startTime + 3.5);
-    });
-  }
-
-  public start() {
-    if (this.isPlaying) return;
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext })
-        .webkitAudioContext;
-    if (!AudioCtx) return;
-
-    if (!this.ctx) {
-      this.ctx = new AudioCtx();
-      this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = this.isMuted ? 0 : 0.7;
-      this.masterGain.connect(this.ctx.destination);
+interface YTGlobal {
+  Player: new (
+    elementId: string,
+    config: {
+      videoId: string;
+      width?: string | number;
+      height?: string | number;
+      playerVars?: Record<string, string | number>;
+      events?: {
+        onReady?: (event: { target: YTPlayerInstance }) => void;
+        onStateChange?: (event: { data: number; target: YTPlayerInstance }) => void;
+        onError?: (event: { data: number }) => void;
+      };
     }
+  ) => YTPlayerInstance;
+  PlayerState: {
+    UNSTARTED: number;
+    ENDED: number;
+    PLAYING: number;
+    PAUSED: number;
+    BUFFERING: number;
+    CUED: number;
+  };
+}
 
-    if (this.ctx.state === "suspended") {
-      this.ctx.resume().catch(() => {});
-    }
-
-    this.isPlaying = true;
-    this.playChord(this.chords[this.step % this.chords.length]);
-    this.step += 1;
-
-    this.intervalId = window.setInterval(() => {
-      if (!this.isPlaying) return;
-      this.playChord(this.chords[this.step % this.chords.length]);
-      this.step += 1;
-    }, 3200);
+declare global {
+  interface Window {
+    YT?: YTGlobal;
+    onYouTubeIframeAPIReady?: () => void;
   }
+}
 
-  public pause() {
-    this.isPlaying = false;
-    if (this.intervalId !== null) {
-      window.clearInterval(this.intervalId);
-      this.intervalId = null;
-    }
-  }
+let ytApiPromise: Promise<YTGlobal> | null = null;
 
-  public setMuted(muted: boolean) {
-    this.isMuted = muted;
-    if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setTargetAtTime(muted ? 0 : 0.7, this.ctx.currentTime, 0.05);
-    }
+function loadYouTubeIframeAPI(): Promise<YTGlobal> {
+  if (typeof window === "undefined") {
+    return Promise.reject(new Error("Browser only"));
   }
+  if (window.YT?.Player) {
+    return Promise.resolve(window.YT);
+  }
+  if (ytApiPromise) return ytApiPromise;
 
-  public destroy() {
-    this.pause();
-    if (this.ctx) {
-      this.ctx.close().catch(() => {});
-      this.ctx = null;
+  ytApiPromise = new Promise<YTGlobal>((resolve) => {
+    const existingCallback = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      existingCallback?.();
+      if (window.YT) resolve(window.YT);
+    };
+
+    if (
+      !document.querySelector(
+        'script[src="https://www.youtube.com/iframe_api"]'
+      )
+    ) {
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      tag.async = true;
+      document.head.appendChild(tag);
     }
-  }
+  });
+
+  return ytApiPromise;
 }
 
 export function VinylMusicPlayer({
@@ -114,42 +94,138 @@ export function VinylMusicPlayer({
 }: {
   externalStartTrigger: number;
 }) {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const synthRef = useRef<DreamyFallbackSynth | null>(null);
+  const reactId = useId().replace(/:/g, "");
+  const playerContainerId = `yt-best-part-${reactId}`;
+
+  const playerRef = useRef<YTPlayerInstance | null>(null);
+  const readyRef = useRef(false);
+  const pendingPlayRef = useRef(false);
+  const fallbackCheckTimerRef = useRef<number | null>(null);
+
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
-  const [useFallbackSynth, setUseFallbackSynth] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [showMiniVideo, setShowMiniVideo] = useState(false);
+  const [needsDirectTapHint, setNeedsDirectTapHint] = useState(false);
+
+  const videoId = STORY_CONFIG.music.youtubeVideoId;
 
   useEffect(() => {
-    synthRef.current = new DreamyFallbackSynth();
-    return () => {
-      synthRef.current?.destroy();
-    };
-  }, []);
+    let mounted = true;
 
-  const startPlayback = useCallback(async () => {
-    const audio = audioRef.current;
-    if (audio && !useFallbackSynth) {
-      try {
-        audio.volume = isMuted ? 0 : 0.65;
-        await audio.play();
-        setIsPlaying(true);
-        return;
-      } catch {
-        // If mp3 is missing or failed to load, seamlessly switch to dreamy synth
-        setUseFallbackSynth(true);
+    loadYouTubeIframeAPI()
+      .then((YT) => {
+        if (!mounted) return;
+        const player = new YT.Player(playerContainerId, {
+          videoId,
+          width: "100%",
+          height: "100%",
+          playerVars: {
+            autoplay: 0,
+            controls: 1,
+            rel: 0,
+            modestbranding: 1,
+            playsinline: 1,
+            loop: 1,
+            playlist: videoId,
+            enablejsapi: 1,
+          },
+          events: {
+            onReady: (event) => {
+              if (!mounted) return;
+              playerRef.current = event.target;
+              readyRef.current = true;
+              event.target.setVolume(75);
+              if (pendingPlayRef.current) {
+                pendingPlayRef.current = false;
+                event.target.playVideo();
+              }
+            },
+            onStateChange: (event) => {
+              if (!mounted) return;
+              const state = event.data;
+              if (state === YT.PlayerState.PLAYING) {
+                setIsPlaying(true);
+                setIsBuffering(false);
+                setNeedsDirectTapHint(false);
+                if (fallbackCheckTimerRef.current) {
+                  window.clearTimeout(fallbackCheckTimerRef.current);
+                  fallbackCheckTimerRef.current = null;
+                }
+              } else if (state === YT.PlayerState.PAUSED) {
+                setIsPlaying(false);
+                setIsBuffering(false);
+              } else if (state === YT.PlayerState.BUFFERING) {
+                setIsBuffering(true);
+              } else if (state === YT.PlayerState.ENDED) {
+                event.target.playVideo();
+              }
+            },
+            onError: () => {
+              if (!mounted) return;
+              setIsBuffering(false);
+              setIsPlaying(false);
+            },
+          },
+        });
+        playerRef.current = player;
+      })
+      .catch(() => {});
+
+    return () => {
+      mounted = false;
+      if (fallbackCheckTimerRef.current) {
+        window.clearTimeout(fallbackCheckTimerRef.current);
       }
+      try {
+        playerRef.current?.destroy();
+      } catch {
+        // ignore cleanup error
+      }
+      playerRef.current = null;
+      readyRef.current = false;
+    };
+  }, [playerContainerId, videoId]);
+
+  const startPlayback = useCallback(() => {
+    setIsBuffering(true);
+    if (readyRef.current && playerRef.current) {
+      if (isMuted) {
+        playerRef.current.mute();
+      } else {
+        playerRef.current.unMute();
+        playerRef.current.setVolume(75);
+      }
+      playerRef.current.playVideo();
+    } else {
+      pendingPlayRef.current = true;
     }
-    synthRef.current?.setMuted(isMuted);
-    synthRef.current?.start();
-    setIsPlaying(true);
-  }, [isMuted, useFallbackSynth]);
+
+    // On strict iOS Safari, if hidden programmatic playback doesn't start within 2.4s,
+    // pop up the cute mini-player so พี่ตูน can tap Play directly once!
+    if (fallbackCheckTimerRef.current) {
+      window.clearTimeout(fallbackCheckTimerRef.current);
+    }
+    fallbackCheckTimerRef.current = window.setTimeout(() => {
+      const currentState = playerRef.current?.getPlayerState?.();
+      // 1 = PLAYING
+      if (currentState !== 1) {
+        setIsBuffering(false);
+        setShowMiniVideo(true);
+        setNeedsDirectTapHint(true);
+      }
+    }, 2400);
+  }, [isMuted]);
 
   const pausePlayback = useCallback(() => {
-    audioRef.current?.pause();
-    synthRef.current?.pause();
+    pendingPlayRef.current = false;
+    if (fallbackCheckTimerRef.current) {
+      window.clearTimeout(fallbackCheckTimerRef.current);
+      fallbackCheckTimerRef.current = null;
+    }
+    playerRef.current?.pauseVideo();
     setIsPlaying(false);
+    setIsBuffering(false);
   }, []);
 
   const togglePlay = useCallback(() => {
@@ -163,30 +239,65 @@ export function VinylMusicPlayer({
   const toggleMute = useCallback(() => {
     const nextMuted = !isMuted;
     setIsMuted(nextMuted);
-    if (audioRef.current) {
-      audioRef.current.volume = nextMuted ? 0 : 0.65;
+    if (playerRef.current) {
+      if (nextMuted) {
+        playerRef.current.mute();
+      } else {
+        playerRef.current.unMute();
+        playerRef.current.setVolume(75);
+      }
     }
-    synthRef.current?.setMuted(nextMuted);
   }, [isMuted]);
 
-  // Trigger start when Hero CTA "เปิดสมุดความทรงจำ" is clicked
+  // Auto-start when Hero CTA "เปิดสมุดความทรงจำ" is clicked
   useEffect(() => {
     if (externalStartTrigger > 0 && !isPlaying) {
       startPlayback();
-      setExpanded(true);
     }
   }, [externalStartTrigger, isPlaying, startPlayback]);
 
   return (
-    <div className="fixed right-4 bottom-4 z-50 flex items-end gap-2 sm:right-6 sm:bottom-6">
-      <audio
-        ref={audioRef}
-        src={STORY_CONFIG.music.audioSrc}
-        loop
-        preload="metadata"
-        onError={() => setUseFallbackSynth(true)}
-      />
+    <div className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-2.5 sm:right-6 sm:bottom-6">
+      {/* Persistent YouTube Player Wrapper (never unmounts so music stays seamless!) */}
+      <div
+        className={
+          showMiniVideo
+            ? "coquette-glass w-[240px] overflow-hidden rounded-2xl p-2 shadow-[0_18px_38px_-10px_rgba(219,108,151,0.45)] transition-all duration-300 sm:w-[270px]"
+            : "pointer-events-none fixed right-2 bottom-2 -z-10 h-[120px] w-[213px] opacity-[0.001]"
+        }
+      >
+        {showMiniVideo && (
+          <div className="mb-1.5 flex items-center justify-between px-1">
+            <span className="font-hand text-[11px] font-medium text-rose-500">
+              {needsDirectTapHint
+                ? "แตะปุ่มเล่นบนวิดีโอ 1 ทีนะ 🎶"
+                : "Best Part — กำลังเล่น 🎀"}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setShowMiniVideo(false);
+                setNeedsDirectTapHint(false);
+              }}
+              aria-label="ซ่อนหน้าต่างวิดีโอ"
+              className="flex h-5 w-5 items-center justify-center rounded-full bg-pink-100/80 text-rose-500 hover:bg-pink-200/80"
+            >
+              <ChevronDown className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
+        <div
+          className={
+            showMiniVideo
+              ? "aspect-video w-full overflow-hidden rounded-xl bg-pink-100"
+              : "h-full w-full"
+          }
+        >
+          <div id={playerContainerId} className="h-full w-full" />
+        </div>
+      </div>
 
+      {/* Main Coquette Spinning Vinyl Pill */}
       <motion.div
         layout
         className="coquette-glass relative flex items-center gap-2.5 rounded-full p-2 pr-3 shadow-[0_14px_34px_-10px_rgba(219,108,151,0.42)]"
@@ -227,16 +338,13 @@ export function VinylMusicPlayer({
           aria-label={isPlaying ? "หยุดเพลง" : "เปิดเพลง"}
           className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full focus:outline-none focus:ring-2 focus:ring-pink-300"
         >
-          {/* Vinyl Disc */}
           <div
             className={`relative flex h-12 w-12 items-center justify-center rounded-full border-2 border-pink-200/80 bg-[radial-gradient(circle_at_center,#2d1822_0%,#3f2130_28%,#27131d_30%,#3d202e_56%,#211018_58%,#361c29_100%)] shadow-inner ${
               isPlaying ? "animate-vinyl" : "animate-vinyl-paused"
             }`}
           >
-            {/* Groove sheen */}
             <div className="pointer-events-none absolute inset-1 rounded-full border border-white/10" />
             <div className="pointer-events-none absolute inset-2.5 rounded-full border border-white/10" />
-            {/* Pink Coquette Center Label */}
             <div className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-pink-300 to-rose-400 shadow-xs">
               <div className="h-1.5 w-1.5 rounded-full bg-white/95" />
             </div>
@@ -253,21 +361,28 @@ export function VinylMusicPlayer({
           </motion.div>
         </button>
 
-        {/* Track Info */}
-        <div
-          onClick={() => setExpanded((prev) => !prev)}
-          className="cursor-pointer select-none pr-1"
+        {/* Track Info (tap to show/hide mini YouTube lyrics player) */}
+        <button
+          type="button"
+          onClick={() => setShowMiniVideo((prev) => !prev)}
+          className="cursor-pointer pr-1 text-left select-none focus:outline-none"
+          title="แตะเพื่อเปิด/ซ่อนหน้าต่าง YouTube"
         >
           <div className="flex items-center gap-1.5">
-            <Music2 className="h-3 w-3 text-rose-400" />
-            <p className="max-w-[125px] truncate text-xs font-semibold text-[#4a2334] sm:max-w-[165px]">
+            <Music2 className="h-3 w-3 shrink-0 text-rose-400" />
+            <p className="max-w-[118px] truncate text-xs font-semibold leading-normal text-[#4a2334] sm:max-w-[155px]">
               {STORY_CONFIG.music.title}
             </p>
+            {showMiniVideo ? (
+              <ChevronDown className="h-3 w-3 text-pink-400" />
+            ) : (
+              <ChevronUp className="h-3 w-3 text-pink-400" />
+            )}
           </div>
-          <p className="max-w-[125px] truncate text-[10px] text-[#8a5b6f] sm:max-w-[165px]">
+          <p className="max-w-[125px] truncate text-[10px] leading-normal text-[#8a5b6f] sm:max-w-[165px]">
             {STORY_CONFIG.music.artist}
           </p>
-        </div>
+        </button>
 
         {/* Play/Pause + Mute Buttons */}
         <div className="flex items-center gap-1">
@@ -277,7 +392,9 @@ export function VinylMusicPlayer({
             aria-label={isPlaying ? "หยุดชั่วคราว" : "เล่นเพลง"}
             className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 to-rose-400 text-white shadow-sm transition hover:scale-105 active:scale-95"
           >
-            {isPlaying ? (
+            {isBuffering ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : isPlaying ? (
               <Pause className="h-3.5 w-3.5 fill-current" />
             ) : (
               <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
@@ -285,7 +402,7 @@ export function VinylMusicPlayer({
           </button>
 
           <AnimatePresence>
-            {(expanded || isPlaying) && (
+            {(isPlaying || showMiniVideo) && (
               <motion.button
                 initial={{ opacity: 0, width: 0, scale: 0.7 }}
                 animate={{ opacity: 1, width: 32, scale: 1 }}

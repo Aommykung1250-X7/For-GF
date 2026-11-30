@@ -63,30 +63,24 @@ export function StoryChaptersSection({
         <div className="space-y-20 sm:space-y-28">
           {STORY_CONFIG.chapters.map((chapter, index) => {
             const isEven = index % 2 === 0;
-            const chapterLightboxItems: LightboxPhotoItem[] = [
-              {
-                id: `${chapter.id}-a`,
-                src: chapter.photo.src,
-                caption: chapter.photo.caption,
-                dateStamp: chapter.photo.dateStamp,
-                note: chapter.description,
-                placeholderTheme: chapter.photo.placeholderTheme,
-                placeholderEmoji: chapter.photo.placeholderEmoji,
-              },
-              ...(chapter.extraPhoto
-                ? [
-                    {
-                      id: `${chapter.id}-b`,
-                      src: chapter.extraPhoto.src,
-                      caption: chapter.extraPhoto.caption,
-                      dateStamp: chapter.extraPhoto.dateStamp,
-                      note: chapter.description,
-                      placeholderTheme: chapter.extraPhoto.placeholderTheme,
-                      placeholderEmoji: chapter.extraPhoto.placeholderEmoji,
-                    },
-                  ]
-                : []),
+            const allChapterPhotos = [
+              chapter.photo,
+              ...(chapter.extraPhoto ? [chapter.extraPhoto] : []),
+              ...(chapter.extraPhotos ?? []),
             ];
+
+            const chapterLightboxItems: LightboxPhotoItem[] =
+              allChapterPhotos.map((p, photoIdx) => ({
+                id: `${chapter.id}-${photoIdx}`,
+                src: p.src,
+                caption: p.caption,
+                dateStamp: p.dateStamp,
+                note: chapter.description,
+                placeholderTheme: p.placeholderTheme,
+                placeholderEmoji: p.placeholderEmoji,
+              }));
+
+            const photoCount = allChapterPhotos.length;
 
             return (
               <div
@@ -104,12 +98,12 @@ export function StoryChaptersSection({
                   <Heart className="h-4 w-4 fill-rose-400 text-rose-400" />
                 </motion.div>
 
-                {/* Polaroid Column (supports 1 or 2 photos per chapter) */}
+                {/* Polaroid Column (supports 1, 2, or 3+ photos per chapter) */}
                 <motion.div
                   initial={{
                     opacity: 0,
                     x: isEven ? -42 : 42,
-                    rotate: chapter.extraPhoto ? 0 : chapter.photo.tilt * 1.4,
+                    rotate: photoCount > 1 ? 0 : chapter.photo.tilt * 1.4,
                   }}
                   whileInView={{
                     opacity: 1,
@@ -119,33 +113,105 @@ export function StoryChaptersSection({
                   viewport={{ once: true, margin: "-80px" }}
                   transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
                   className={`mx-auto w-full ${
-                    chapter.extraPhoto ? "max-w-[400px]" : "max-w-[330px]"
+                    photoCount > 1 ? "max-w-[420px]" : "max-w-[330px]"
                   } ${isEven ? "md:order-1" : "md:order-2"}`}
                 >
-                  {chapter.extraPhoto ? (
+                  {photoCount >= 4 ? (
+                    /* 4+ Photo Staggered 2x2 Scrapbook Grid */
+                    <div className="grid grid-cols-2 gap-3.5 px-1 pt-2 pb-4 sm:gap-4">
+                      {allChapterPhotos.map((p, photoIdx) => (
+                        <div
+                          key={`${chapter.id}-grid-${photoIdx}`}
+                          className={photoIdx % 2 === 1 ? "mt-5 sm:mt-6" : ""}
+                        >
+                          <PolaroidPhoto
+                            src={p.src}
+                            caption={p.caption}
+                            dateStamp={p.dateStamp}
+                            tilt={p.tilt}
+                            tapeStyle={p.tapeStyle}
+                            placeholderTheme={p.placeholderTheme}
+                            placeholderEmoji={p.placeholderEmoji}
+                            showBow={photoIdx === allChapterPhotos.length - 1}
+                            size="sm"
+                            onClick={() =>
+                              onOpenPhotos(chapterLightboxItems, photoIdx)
+                            }
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  ) : photoCount === 3 ? (
+                    /* 3-Photo Scrapbook Cluster (2 on top + 1 nestled below) */
+                    <div className="relative flex flex-col items-center px-1 pt-2 pb-2">
+                      <div className="flex w-full items-start justify-center">
+                        <div className="z-10 -mr-3 w-[52%] sm:-mr-4">
+                          <PolaroidPhoto
+                            src={allChapterPhotos[0].src}
+                            caption={allChapterPhotos[0].caption}
+                            dateStamp={allChapterPhotos[0].dateStamp}
+                            tilt={allChapterPhotos[0].tilt}
+                            tapeStyle={allChapterPhotos[0].tapeStyle}
+                            placeholderTheme={allChapterPhotos[0].placeholderTheme}
+                            placeholderEmoji={allChapterPhotos[0].placeholderEmoji}
+                            size="sm"
+                            onClick={() => onOpenPhotos(chapterLightboxItems, 0)}
+                          />
+                        </div>
+                        <div className="z-20 -ml-3 mt-5 w-[52%] sm:-ml-4 sm:mt-6">
+                          <PolaroidPhoto
+                            src={allChapterPhotos[1].src}
+                            caption={allChapterPhotos[1].caption}
+                            dateStamp={allChapterPhotos[1].dateStamp}
+                            tilt={allChapterPhotos[1].tilt}
+                            tapeStyle={allChapterPhotos[1].tapeStyle}
+                            placeholderTheme={allChapterPhotos[1].placeholderTheme}
+                            placeholderEmoji={allChapterPhotos[1].placeholderEmoji}
+                            size="sm"
+                            onClick={() => onOpenPhotos(chapterLightboxItems, 1)}
+                          />
+                        </div>
+                      </div>
+                      <div className="z-30 -mt-5 w-[56%] sm:-mt-6">
+                        <PolaroidPhoto
+                          src={allChapterPhotos[2].src}
+                          caption={allChapterPhotos[2].caption}
+                          dateStamp={allChapterPhotos[2].dateStamp}
+                          tilt={allChapterPhotos[2].tilt}
+                          tapeStyle={allChapterPhotos[2].tapeStyle}
+                          placeholderTheme={allChapterPhotos[2].placeholderTheme}
+                          placeholderEmoji={allChapterPhotos[2].placeholderEmoji}
+                          showBow
+                          size="sm"
+                          onClick={() => onOpenPhotos(chapterLightboxItems, 2)}
+                        />
+                      </div>
+                    </div>
+                  ) : photoCount === 2 ? (
+                    /* 2-Photo Overlapping Pair */
                     <div className="relative flex items-start justify-center px-1 pt-2 pb-4">
                       <div className="z-10 -mr-4 w-[54%] sm:-mr-5">
                         <PolaroidPhoto
-                          src={chapter.photo.src}
-                          caption={chapter.photo.caption}
-                          dateStamp={chapter.photo.dateStamp}
-                          tilt={chapter.photo.tilt}
-                          tapeStyle={chapter.photo.tapeStyle}
-                          placeholderTheme={chapter.photo.placeholderTheme}
-                          placeholderEmoji={chapter.photo.placeholderEmoji}
+                          src={allChapterPhotos[0].src}
+                          caption={allChapterPhotos[0].caption}
+                          dateStamp={allChapterPhotos[0].dateStamp}
+                          tilt={allChapterPhotos[0].tilt}
+                          tapeStyle={allChapterPhotos[0].tapeStyle}
+                          placeholderTheme={allChapterPhotos[0].placeholderTheme}
+                          placeholderEmoji={allChapterPhotos[0].placeholderEmoji}
                           size="sm"
                           onClick={() => onOpenPhotos(chapterLightboxItems, 0)}
                         />
                       </div>
                       <div className="z-20 -ml-4 mt-8 w-[54%] sm:-ml-5 sm:mt-10">
                         <PolaroidPhoto
-                          src={chapter.extraPhoto.src}
-                          caption={chapter.extraPhoto.caption}
-                          dateStamp={chapter.extraPhoto.dateStamp}
-                          tilt={chapter.extraPhoto.tilt}
-                          tapeStyle={chapter.extraPhoto.tapeStyle}
-                          placeholderTheme={chapter.extraPhoto.placeholderTheme}
-                          placeholderEmoji={chapter.extraPhoto.placeholderEmoji}
+                          src={allChapterPhotos[1].src}
+                          caption={allChapterPhotos[1].caption}
+                          dateStamp={allChapterPhotos[1].dateStamp}
+                          tilt={allChapterPhotos[1].tilt}
+                          tapeStyle={allChapterPhotos[1].tapeStyle}
+                          placeholderTheme={allChapterPhotos[1].placeholderTheme}
+                          placeholderEmoji={allChapterPhotos[1].placeholderEmoji}
                           showBow={index === 0}
                           size="sm"
                           onClick={() => onOpenPhotos(chapterLightboxItems, 1)}
@@ -153,6 +219,7 @@ export function StoryChaptersSection({
                       </div>
                     </div>
                   ) : (
+                    /* Single Large Polaroid */
                     <PolaroidPhoto
                       src={chapter.photo.src}
                       caption={chapter.photo.caption}

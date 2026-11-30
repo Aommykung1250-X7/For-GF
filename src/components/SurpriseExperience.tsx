@@ -25,7 +25,7 @@ export function SurpriseExperience() {
 
   const handleStartStory = () => {
     setMusicStartTrigger((prev) => prev + 1);
-    smoothScrollToId("counter", { duration: 1200, offset: 20 });
+    smoothScrollToId("counter", { duration: 900, offset: 18 });
   };
 
   const handleOpenSinglePhoto = (photo: LightboxPhotoItem) => {

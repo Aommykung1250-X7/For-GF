@@ -18,6 +18,7 @@ export interface StoryChapter {
   quote: string;
   photo: ChapterPhoto;
   extraPhoto?: ChapterPhoto;
+  extraPhotos?: ChapterPhoto[];
   sticker: string;
 }
 
@@ -68,7 +69,9 @@ export const STORY_CONFIG = {
   music: {
     title: "Best Part",
     artist: "Daniel Caesar (feat. H.E.R.)",
-    // นำไฟล์ mp3 มาวางที่ public/music/best-part.mp3
+    // ลิงก์ YouTube สำหรับเล่นเพลงบนเว็บโดยตรง (ใส่เฉพาะรหัสหลัง youtu.be/ หรือ v=)
+    youtubeVideoId: "J_qRIUVlDpE",
+    // หรือถ้ามีไฟล์ mp3 ใน public/music/best-part.mp3 ก็ใช้ได้เช่นกัน
     audioSrc: "/music/best-part.mp3",
   },
 
@@ -158,14 +161,43 @@ export const STORY_CONFIG = {
         "ตั้งแต่มีพี่ตูนเข้ามา วันธรรมดาๆ ก็ไม่เคยธรรมดาอีกเลย แค่ได้เล่าเรื่องที่เจอในแต่ละวัน ได้หยอก ได้กวน ได้เห็นพี่ตูนยิ้ม ก็รู้สึกเหมือนได้ชาร์จพลังเต็มร้อยทุกที",
       quote: "อยู่กับพี่ตูนแล้วโลกมันน่ารักขึ้นตั้งเยอะเลย",
       photo: {
-        src: "/photos/chapter-2.jpg",
-        caption: "รอยยิ้มที่ชอบที่สุด ✨",
-        dateStamp: "MY FAVORITE",
-        tilt: 2.5,
-        tapeStyle: "polka",
+        src: "/photos/chapter-2-a.jpg",
+        caption: "เรื่องเล็กๆ ที่น่ารัก",
+        dateStamp: "LITTLE MOMENT",
+        tilt: -5,
+        tapeStyle: "gingham",
         placeholderTheme: "peach",
         placeholderEmoji: "🍓",
       },
+      extraPhotos: [
+        {
+          src: "/photos/chapter-2-b.jpg",
+          caption: "รอยยิ้มที่ชอบบบ ✨",
+          dateStamp: "MY FAVORITE",
+          tilt: 4.5,
+          tapeStyle: "polka",
+          placeholderTheme: "rose",
+          placeholderEmoji: "🌷",
+        },
+        {
+          src: "/photos/chapter-2-c.jpg",
+          caption: "อันนี้ก็น่าเอ็นดู 🥺",
+          dateStamp: "SO CUTE",
+          tilt: -3,
+          tapeStyle: "blush",
+          placeholderTheme: "lavender",
+          placeholderEmoji: "💗",
+        },
+        {
+          src: "/photos/chapter-2-d.jpg",
+          caption: "ตัวไรรเนี้ยย!!",
+          dateStamp: "HAHAHA",
+          tilt: 4,
+          tapeStyle: "cream",
+          placeholderTheme: "strawberry",
+          placeholderEmoji: "😜",
+        },
+      ],
       sticker: "🌷",
     },
     {
@@ -178,13 +210,22 @@ export const STORY_CONFIG = {
         "ขอบคุณที่คอยรับฟังเรื่องงอแง คอยอยู่ข้างๆ ในวันที่เหนื่อย และคอยน่ารักกับฉันเสมอ พี่ตูนคือ 'Best Part' ในทุกๆ วันของฉันจริงๆ นะ",
       quote: "If life is a movie, oh you're the best part.",
       photo: {
-        src: "/photos/chapter-3.jpg",
+        src: "/photos/chapter-3-a.jpg",
         caption: "ความสบายใจของฉัน 💗",
-        dateStamp: "BEST PART",
-        tilt: -2,
+        dateStamp: "SAFE SPACE",
+        tilt: -4.5,
         tapeStyle: "blush",
         placeholderTheme: "lavender",
         placeholderEmoji: "🦢",
+      },
+      extraPhoto: {
+        src: "/photos/chapter-3-b.jpg",
+        caption: "My Best Part ✨",
+        dateStamp: "BEST PART",
+        tilt: 4.5,
+        tapeStyle: "gingham",
+        placeholderTheme: "rose",
+        placeholderEmoji: "🎀",
       },
       sticker: "✨",
     },
@@ -198,13 +239,22 @@ export const STORY_CONFIG = {
         "อีกไม่นานฉันก็ต้องไปฝึกงานต่างจังหวัดแล้ว อาจจะไม่ได้เจอกันบ่อยเหมือนเดิม แต่อยากให้พี่ตูนรู้ไว้ว่าไม่ว่าจะอยู่จังหวัดไหน เวลาไหน พี่ตูนก็ยังเป็นคนแรกที่ฉันอยากเล่าเรื่องในแต่ละวันให้ฟังเสมอนะ",
       quote: "ระยะทางแค่ชั่วคราว แต่ความรู้สึกที่มีให้พี่ตูนอยู่ตรงนี้ตลอดไป",
       photo: {
-        src: "/photos/chapter-4.jpg",
+        src: "/photos/chapter-4-a.jpg",
         caption: "เดี๋ยวฝึกงานเสร็จรีบกลับมาหานะ 🚄💕",
         dateStamp: "SEE YOU SOON",
-        tilt: 3,
+        tilt: -4.5,
         tapeStyle: "cream",
         placeholderTheme: "strawberry",
         placeholderEmoji: "🩰",
+      },
+      extraPhoto: {
+        src: "/photos/chapter-4-b.jpg",
+        caption: "น่ารักขนาดนี้จะไม่คิดถึงได้ไง 🥺",
+        dateStamp: "MISS YOU",
+        tilt: 4.5,
+        tapeStyle: "polka",
+        placeholderTheme: "rose",
+        placeholderEmoji: "💗",
       },
       sticker: "🌸",
     },
