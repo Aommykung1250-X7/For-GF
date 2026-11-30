@@ -1,0 +1,202 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-prompt), "Prompt", system-ui, sans-serif;
+  --font-hand: var(--font-mali), "Mali", cursive, sans-serif;
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+}
+
+:root {
+  --blush-bg: #fff5f8;
+  --blush-soft: #ffe8f0;
+  --blush-petal: #ffd1e3;
+  --ribbon-pink: #f48fb1;
+  --rose-velvet: #dc5b8b;
+  --berry-ink: #4a2334;
+  --mauve-muted: #8a5b6f;
+  --ivory-paper: #fffdfb;
+}
+
+html {
+  scroll-behavior: auto;
+}
+
+body {
+  background-color: var(--blush-bg);
+  color: var(--berry-ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: #fbcfe8;
+  color: #4a2334;
+}
+
+/* Scrapbook pastel paper background with dreamy coquette radial glows & subtle dot grid */
+.scrapbook-canvas {
+  background-color: #fff6f9;
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(255, 209, 227, 0.55) 0%, transparent 40%),
+    radial-gradient(circle at 88% 18%, rgba(255, 228, 236, 0.7) 0%, transparent 45%),
+    radial-gradient(circle at 50% 52%, rgba(253, 214, 234, 0.35) 0%, transparent 55%),
+    radial-gradient(circle at 15% 85%, rgba(255, 221, 235, 0.5) 0%, transparent 45%),
+    radial-gradient(rgba(224, 130, 165, 0.16) 1.15px, transparent 1.15px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+}
+
+/* Frosted Coquette Glass Card */
+.coquette-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(255, 244, 249, 0.74) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(244, 155, 190, 0.38);
+  box-shadow:
+    0 18px 45px -18px rgba(219, 108, 151, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Polaroid Paper Frame */
+.polaroid-card {
+  background: linear-gradient(180deg, #ffffff 0%, #fffaf7 100%);
+  border: 1px solid rgba(242, 198, 214, 0.55);
+  box-shadow:
+    0 14px 32px -12px rgba(154, 71, 106, 0.22),
+    0 4px 10px -4px rgba(154, 71, 106, 0.12);
+}
+
+/* Washi Tape Styles */
+.washi-gingham {
+  background-color: rgba(252, 206, 226, 0.85);
+  background-image:
+    linear-gradient(90deg, rgba(244, 143, 177, 0.35) 50%, transparent 50%),
+    linear-gradient(rgba(244, 143, 177, 0.35) 50%, transparent 50%);
+  background-size: 10px 10px;
+}
+
+.washi-polka {
+  background-color: rgba(255, 218, 232, 0.88);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.95) 2.2px, transparent 2.2px);
+  background-size: 10px 10px;
+}
+
+.washi-blush {
+  background: linear-gradient(
+    90deg,
+    rgba(249, 168, 212, 0.72),
+    rgba(251, 207, 232, 0.85),
+    rgba(249, 168, 212, 0.72)
+  );
+}
+
+.washi-cream {
+  background-color: rgba(255, 241, 235, 0.9);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(244, 143, 177, 0.24),
+    rgba(244, 143, 177, 0.24) 4px,
+    transparent 4px,
+    transparent 9px
+  );
+}
+
+/* Stationery Lined Paper for the Love Letter */
+.letter-stationery {
+  background-color: #fffdfb;
+  background-image:
+    linear-gradient(to bottom, transparent 35px, rgba(244, 171, 198, 0.24) 36px);
+  background-size: 100% 36px;
+  box-shadow:
+    0 24px 60px -18px rgba(173, 73, 114, 0.28),
+    0 0 0 1px rgba(244, 167, 196, 0.45);
+}
+
+/* Scalloped Lace Trim */
+.lace-border-top {
+  background-image: radial-gradient(circle at 10px 0, transparent 7px, rgba(255, 255, 255, 0.9) 7.5px);
+  background-size: 20px 10px;
+  background-repeat: repeat-x;
+}
+
+/* 3D Flip Utilities */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Vinyl spin animation */
+@keyframes vinyl-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-vinyl {
+  animation: vinyl-spin 7s linear infinite;
+}
+
+.animate-vinyl-paused {
+  animation: vinyl-spin 7s linear infinite;
+  animation-play-state: paused;
+}
+
+/* Subtle shimmering text for hero title */
+@keyframes soft-shimmer {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.text-pink-shimmer {
+  display: inline-block;
+  padding: 0.25em 0.06em;
+  margin: -0.25em 0;
+  line-height: 1.45;
+  background: linear-gradient(120deg, #c9467b 0%, #f076a5 35%, #d64e85 70%, #f497bc 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: soft-shimmer 6s ease-in-out infinite;
+}
+
+/* Custom sleek pink scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #fff2f7;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #f5b3cc;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #ea8eb3;
+}
