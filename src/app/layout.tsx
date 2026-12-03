@@ -27,7 +27,7 @@ const cormorant = Cormorant_Garamond({
 export const metadata: Metadata = {
   title: "ถึง พี่ตูน 🎀 | สมุดความทรงจำก่อนไปฝึกงาน",
   description:
-    "เรื่องราวเล็กๆ และความทรงจำตั้งแต่วันที่ 13 กุมภา 69 ที่ตั้งใจทำไว้ให้พี่ตูนก่อนออกเดินทางไปฝึกงานต่างจังหวัด",
+    "เรื่องราวเล็กๆ และความทรงจำตั้งแต่วันที่ 10 กุมภา 69 ที่ตั้งใจทำไว้ให้พี่ตูนก่อนออกเดินทางไปฝึกงานต่างจังหวัด",
   icons: {
     icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎀</text></svg>",
   },

@@ -449,7 +449,7 @@ export function LoveLetterSection({ unlocked }: { unlocked: boolean }) {
           <span className="font-hand">{STORY_CONFIG.senderSignOff}</span>
         </div>
         <p className="font-serif mt-3 text-xs italic text-pink-400/90">
-          Made with all my heart for P&apos;Toon • Since Feb 13, 2026
+          Made with all my heart for P&apos;Toon • Since Feb 10, 2026
         </p>
       </footer>
     </section>

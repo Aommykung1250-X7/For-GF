@@ -19,7 +19,7 @@ export function HeroSection({
       id: `cover-${idx + 1}`,
       src: p.src,
       caption: p.caption,
-      dateStamp: idx === 0 ? "COVER #01" : "13.02.69",
+      dateStamp: idx === 0 ? "COVER #01" : "10.02.69",
       placeholderTheme: p.placeholderTheme,
       placeholderEmoji: p.placeholderEmoji,
     })
