@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { smoothScrollToId } from "@/lib/smoothScroll";
 import {
   FloatingPetals,
@@ -14,17 +14,20 @@ import { PolaroidGallerySection } from "./PolaroidGallerySection";
 import { LightboxPhotoItem, PolaroidLightbox } from "./PolaroidPhoto";
 import { StoryChaptersSection } from "./StoryChaptersSection";
 import { TimeTogetherSection } from "./TimeTogetherSection";
-import { VinylMusicPlayer } from "./VinylMusicPlayer";
+import {
+  VinylMusicPlayer,
+  VinylMusicPlayerHandle,
+} from "./VinylMusicPlayer";
 
 export function SurpriseExperience() {
-  const [musicStartTrigger, setMusicStartTrigger] = useState(0);
+  const musicPlayerRef = useRef<VinylMusicPlayerHandle>(null);
   const [letterUnlocked, setLetterUnlocked] = useState(false);
 
   const [lightboxPhotos, setLightboxPhotos] = useState<LightboxPhotoItem[]>([]);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const handleStartStory = () => {
-    setMusicStartTrigger((prev) => prev + 1);
+    musicPlayerRef.current?.playFromGesture();
     smoothScrollToId("counter", { duration: 900, offset: 18 });
   };
 
@@ -61,7 +64,7 @@ export function SurpriseExperience() {
         <LoveLetterSection unlocked={letterUnlocked} />
       </main>
 
-      <VinylMusicPlayer externalStartTrigger={musicStartTrigger} />
+      <VinylMusicPlayer ref={musicPlayerRef} />
 
       <PolaroidLightbox
         photos={lightboxPhotos}
